@@ -1,0 +1,16 @@
+{
+  "displayName": "intent.show_menu",
+  "trainingPhrases": [
+    {"parts": [{"text": "Show me the menu"}]},
+    {"parts": [{"text": "What's on the menu"}]},
+    {"parts": [{"text": "Can I see the menu"}]},
+    {"parts": [{"text": "Menu please"}]},
+    {"parts": [{"text": "What do you have"}]},
+    {"parts": [{"text": "What can I order"}]},
+    {"parts": [{"text": "Show menu"}]},
+    {"parts": [{"text": "What items do you have"}]},
+    {"parts": [{"text": "Let me see the menu"}]},
+    {"parts": [{"text": "What's available"}]}
+  ],
+  "parameters": []
+}

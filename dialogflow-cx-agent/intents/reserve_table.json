@@ -1,0 +1,21 @@
+{
+  "displayName": "intent.reserve_table",
+  "trainingPhrases": [
+    {"parts": [{"text": "I want to reserve a table"}]},
+    {"parts": [{"text": "Book a table"}]},
+    {"parts": [{"text": "Make a reservation"}]},
+    {"parts": [{"text": "Can I book a table"}]},
+    {"parts": [{"text": "Table reservation please"}]},
+    {"parts": [{"text": "I'd like to reserve"}]},
+    {"parts": [{"text": "Reserve a table for tonight"}]},
+    {"parts": [{"text": "Can I make a booking"}]},
+    {"parts": [{"text": "I need a table"}]},
+    {"parts": [{"text": "Book a table for dinner"}]},
+    {"parts": [{"text": "I want to make a reservation"}]},
+    {"parts": [{"text": "Table for tonight please"}]},
+    {"parts": [{"text": "Can you reserve a table"}]},
+    {"parts": [{"text": "I'd like to book"}]},
+    {"parts": [{"text": "Reservation please"}]}
+  ],
+  "parameters": []
+}

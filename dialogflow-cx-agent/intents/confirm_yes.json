@@ -1,0 +1,17 @@
+{
+  "displayName": "intent.confirm_yes",
+  "trainingPhrases": [
+    {"parts": [{"text": "Yes"}]},
+    {"parts": [{"text": "Yeah"}]},
+    {"parts": [{"text": "Sure"}]},
+    {"parts": [{"text": "Confirm"}]},
+    {"parts": [{"text": "That's correct"}]},
+    {"parts": [{"text": "Absolutely"}]},
+    {"parts": [{"text": "Yes please"}]},
+    {"parts": [{"text": "Yep"}]},
+    {"parts": [{"text": "Correct"}]},
+    {"parts": [{"text": "Go ahead"}]},
+    {"parts": [{"text": "Yes, confirm it"}]}
+  ],
+  "parameters": []
+}

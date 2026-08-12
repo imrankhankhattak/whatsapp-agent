@@ -1,0 +1,9 @@
+{
+  "displayName": "service-type",
+  "kind": "KIND_MAP",
+  "entities": [
+    {"value": "reservation", "synonyms": ["reservation", "reserve", "booking", "book a table"]},
+    {"value": "dine-in", "synonyms": ["dine-in", "dine in", "eat here", "eat in", "dining in"]},
+    {"value": "takeaway", "synonyms": ["takeaway", "take away", "pickup", "pick up", "to go", "parcel"]}
+  ]
+}

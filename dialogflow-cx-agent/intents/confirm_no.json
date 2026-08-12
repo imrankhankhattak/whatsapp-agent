@@ -1,0 +1,16 @@
+{
+  "displayName": "intent.confirm_no",
+  "trainingPhrases": [
+    {"parts": [{"text": "No"}]},
+    {"parts": [{"text": "Nope"}]},
+    {"parts": [{"text": "Cancel"}]},
+    {"parts": [{"text": "Start over"}]},
+    {"parts": [{"text": "That's wrong"}]},
+    {"parts": [{"text": "No thanks"}]},
+    {"parts": [{"text": "Incorrect"}]},
+    {"parts": [{"text": "I changed my mind"}]},
+    {"parts": [{"text": "Cancel it"}]},
+    {"parts": [{"text": "No, restart"}]}
+  ],
+  "parameters": []
+}

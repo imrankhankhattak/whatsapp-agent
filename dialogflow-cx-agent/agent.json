@@ -1,0 +1,8 @@
+{
+  "displayName": "Restaurant Assistant",
+  "defaultLanguageCode": "en",
+  "timeZone": "Asia/Karachi",
+  "description": "AI assistant for restaurant reservations and orders",
+  "speechToTextSettings": {},
+  "startFlow": "Default Start Flow"
+}

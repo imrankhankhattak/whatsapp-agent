@@ -1,0 +1,21 @@
+{
+  "displayName": "intent.greeting",
+  "trainingPhrases": [
+    {"parts": [{"text": "Hi"}]},
+    {"parts": [{"text": "Hello"}]},
+    {"parts": [{"text": "Hey"}]},
+    {"parts": [{"text": "Good morning"}]},
+    {"parts": [{"text": "Good evening"}]},
+    {"parts": [{"text": "Hi there"}]},
+    {"parts": [{"text": "Hey there"}]},
+    {"parts": [{"text": "What's up"}]},
+    {"parts": [{"text": "Howdy"}]},
+    {"parts": [{"text": "Hello there"}]},
+    {"parts": [{"text": "Good afternoon"}]},
+    {"parts": [{"text": "Greetings"}]},
+    {"parts": [{"text": "Hi, I need help"}]},
+    {"parts": [{"text": "Hello, can you help me"}]},
+    {"parts": [{"text": "Hey, I want to order"}]}
+  ],
+  "parameters": []
+}

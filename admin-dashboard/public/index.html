@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Restaurant Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">✨</span>
+          <span class="logo-text">Nexus</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+          <li class="nav-item active" data-target="dashboard-section">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">Dashboard</span>
+          </li>
+          <li class="nav-item" data-target="reservations-section">
+            <span class="nav-icon">📅</span>
+            <span class="nav-text">Reservations</span>
+          </li>
+          <li class="nav-item" data-target="dinein-section">
+            <span class="nav-icon">🍽️</span>
+            <span class="nav-text">Dine-In Orders</span>
+          </li>
+          <li class="nav-item" data-target="takeaway-section">
+            <span class="nav-icon">🛍️</span>
+            <span class="nav-text">Takeaway Orders</span>
+          </li>
+          <li class="nav-item" data-target="menu-section">
+            <span class="nav-icon">📖</span>
+            <span class="nav-text">Menu Management</span>
+          </li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">A</div>
+          <div class="user-info">
+            <p class="user-name">Admin User</p>
+            <p class="user-role">Manager</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <h1 id="page-title" class="page-title">Dashboard Overview</h1>
+        <div class="topbar-actions">
+          <button class="btn btn-icon" id="refresh-btn" title="Refresh Data">🔄</button>
+          <div class="time-display" id="clock">12:00 PM</div>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="page-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon res-icon">📅</div>
+              <div class="stat-info">
+                <p class="stat-label">Today's Reservations</p>
+                <h3 class="stat-value" id="stat-res-today">0</h3>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon pending-icon">⏳</div>
+              <div class="stat-info">
+                <p class="stat-label">Pending Reservations</p>
+                <h3 class="stat-value" id="stat-res-pending">0</h3>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon dine-icon">🍽️</div>
+              <div class="stat-info">
+                <p class="stat-label">Dine-In (Today)</p>
+                <h3 class="stat-value" id="stat-dine-today">0</h3>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon take-icon">🛍️</div>
+              <div class="stat-info">
+                <p class="stat-label">Takeaway (Today)</p>
+                <h3 class="stat-value" id="stat-take-today">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-widgets">
+            <div class="widget-card widget-recent-res">
+              <div class="widget-header">
+                <h3>Recent Reservations</h3>
+                <button class="btn-text" onclick="switchTab('reservations-section')">View All</button>
+              </div>
+              <div class="widget-content" id="widget-res-content">
+                <div class="empty-state">No recent reservations</div>
+              </div>
+            </div>
+            
+            <div class="widget-card widget-recent-orders">
+              <div class="widget-header">
+                <h3>Recent Takeaway</h3>
+                <button class="btn-text" onclick="switchTab('takeaway-section')">View All</button>
+              </div>
+              <div class="widget-content" id="widget-take-content">
+                <div class="empty-state">No recent orders</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reservations Section -->
+        <section id="reservations-section" class="page-section hidden">
+          <div class="section-controls">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-reservations" placeholder="Search by name...">
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="table-reservations">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Party Size</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Rows injected here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dine-In Orders Section -->
+        <section id="dinein-section" class="page-section hidden">
+          <div class="section-controls">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-dinein" placeholder="Search by name...">
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="table-dinein">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Party Size</th>
+                    <th>Items</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Rows injected here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Takeaway Orders Section -->
+        <section id="takeaway-section" class="page-section hidden">
+          <div class="section-controls">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-takeaway" placeholder="Search by name...">
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="table-takeaway">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Items</th>
+                    <th>Pickup Time</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Rows injected here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu-section" class="page-section hidden">
+          <div class="section-controls flex-between">
+            <div class="category-pills" id="menu-categories">
+              <button class="pill active" data-cat="all">All</button>
+            </div>
+            <button class="btn btn-primary" id="btn-add-menu">➕ Add Item</button>
+          </div>
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="table-menu">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Item Name</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Rows injected here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        
+      </div>
+    </main>
+  </div>
+
+  <!-- Menu Modal -->
+  <div id="menu-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Menu Item</h2>
+        <button class="btn-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="menu-form">
+          <input type="hidden" id="menu-rowIndex">
+          <div class="form-group">
+            <label for="menu-category">Category</label>
+            <input type="text" id="menu-category" required placeholder="e.g. Starters">
+          </div>
+          <div class="form-group">
+            <label for="menu-name">Item Name</label>
+            <input type="text" id="menu-name" required placeholder="e.g. Spring Rolls">
+          </div>
+          <div class="form-group">
+            <label for="menu-price">Price</label>
+            <input type="text" id="menu-price" required placeholder="e.g. $12.99">
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Item</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

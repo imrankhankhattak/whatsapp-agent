@@ -1,0 +1,210 @@
+{
+  "name": "Dine-In Order Flow",
+  "description": "Handles dine-in orders.",
+  "pages": [
+    {
+      "name": "Collect Name",
+      "form": {
+        "parameters": [
+          {
+            "displayName": "customer-name",
+            "required": true,
+            "entityType": "@sys.person",
+            "fillBehavior": {
+              "initialPromptFulfillment": {
+                "messages": [
+                  {
+                    "text": {
+                      "text": [
+                        "What's your name?"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "transitionRoutes": [
+        {
+          "condition": "$page.params.status = 'FINAL'",
+          "targetPage": "Collect Phone"
+        }
+      ]
+    },
+    {
+      "name": "Collect Phone",
+      "form": {
+        "parameters": [
+          {
+            "displayName": "phone-number",
+            "required": true,
+            "entityType": "@sys.phone-number",
+            "fillBehavior": {
+              "initialPromptFulfillment": {
+                "messages": [
+                  {
+                    "text": {
+                      "text": [
+                        "What's your phone number?"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "transitionRoutes": [
+        {
+          "condition": "$page.params.status = 'FINAL'",
+          "targetPage": "Collect Party Size"
+        }
+      ]
+    },
+    {
+      "name": "Collect Party Size",
+      "form": {
+        "parameters": [
+          {
+            "displayName": "party-size",
+            "required": true,
+            "entityType": "@sys.number",
+            "fillBehavior": {
+              "initialPromptFulfillment": {
+                "messages": [
+                  {
+                    "text": {
+                      "text": [
+                        "How many people are dining?"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "transitionRoutes": [
+        {
+          "condition": "$page.params.status = 'FINAL'",
+          "targetPage": "Collect Order"
+        }
+      ]
+    },
+    {
+      "name": "Collect Order",
+      "form": {
+        "parameters": [
+          {
+            "displayName": "order-items",
+            "required": true,
+            "isList": true,
+            "entityType": "@menu-item",
+            "fillBehavior": {
+              "initialPromptFulfillment": {
+                "messages": [
+                  {
+                    "text": {
+                      "text": [
+                        "What would you like to order? You can mention multiple items."
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "transitionRoutes": [
+        {
+          "condition": "$page.params.status = 'FINAL'",
+          "targetPage": "Collect Instructions"
+        }
+      ]
+    },
+    {
+      "name": "Collect Instructions",
+      "form": {
+        "parameters": [
+          {
+            "displayName": "special-instructions",
+            "required": false,
+            "entityType": "@sys.any",
+            "fillBehavior": {
+              "initialPromptFulfillment": {
+                "messages": [
+                  {
+                    "text": {
+                      "text": [
+                        "Any special instructions? (e.g., no onions, extra cheese) Say 'no' if none."
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "transitionRoutes": [
+        {
+          "condition": "$page.params.status = 'FINAL'",
+          "targetPage": "Confirm Order"
+        }
+      ]
+    },
+    {
+      "name": "Confirm Order",
+      "entryFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Alright $session.params.customer-name, you have ordered $session.params.order-items for $session.params.party-size people. Special instructions: $session.params.special-instructions. Shall I confirm this dine-in order?"
+              ]
+            }
+          }
+        ]
+      },
+      "routes": [
+        {
+          "intent": "intent.confirm_yes",
+          "webhook": "YOUR_WEBHOOK_NAME_HERE",
+          "webhookTags": ["save-dinein-order"],
+          "fulfillment": {
+            "messages": [
+              {
+                "text": {
+                  "text": [
+                    "Great, your dine-in order has been placed. Thank you!"
+                  ]
+                }
+              }
+            ]
+          },
+          "targetPage": "End Session"
+        },
+        {
+          "intent": "intent.confirm_no",
+          "fulfillment": {
+            "messages": [
+              {
+                "text": {
+                  "text": [
+                    "Alright, let's start over."
+                  ]
+                }
+              }
+            ]
+          },
+          "targetFlow": "Default Start Flow"
+        }
+      ]
+    }
+  ]
+}

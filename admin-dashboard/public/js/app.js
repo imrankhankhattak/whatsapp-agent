@@ -115,7 +115,7 @@ function getStatusBadge(status) {
   return `<span class="badge status-${safeClass}">${status}</span>`;
 }
 
-function getStatusDropdown(currentStatus, type, rowIndex) {
+function getStatusDropdown(currentStatus, type, id) {
   let options = [];
   if (type === 'reservations') {
     options = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
@@ -129,7 +129,7 @@ function getStatusDropdown(currentStatus, type, rowIndex) {
     `<option value="${opt}" ${opt === currentStatus ? 'selected' : ''}>${opt}</option>`
   ).join('');
 
-  return `<select class="status-select" onchange="updateStatus('${type}', ${rowIndex}, this.value)">
+  return `<select class="status-select" onchange="updateStatus('${type}', '${id}', this.value)">
     ${optsHtml}
   </select>`;
 }
@@ -206,7 +206,7 @@ function renderReservations(data) {
       <td>${row['Party Size']}</td>
       <td>${row.Date}</td>
       <td>${row.Time}</td>
-      <td>${getStatusDropdown(row.Status, 'reservations', row._rowIndex)}</td>
+      <td>${getStatusDropdown(row.Status, 'reservations', row.id)}</td>
     </tr>
   `).join('');
 }
@@ -226,7 +226,7 @@ function renderDineIn(data) {
       <td>${row['Party Size']}</td>
       <td>${row['Order Items']}</td>
       <td>${row['Special Instructions']}</td>
-      <td>${getStatusDropdown(row.Status, 'dinein', row._rowIndex)}</td>
+      <td>${getStatusDropdown(row.Status, 'dinein', row.id)}</td>
     </tr>
   `).join('');
 }
@@ -246,20 +246,20 @@ function renderTakeaway(data) {
       <td>${row['Order Items']}</td>
       <td>${row['Pickup Time']}</td>
       <td>${row['Special Instructions']}</td>
-      <td>${getStatusDropdown(row.Status, 'takeaway', row._rowIndex)}</td>
+      <td>${getStatusDropdown(row.Status, 'takeaway', row.id)}</td>
     </tr>
   `).join('');
 }
 
 // Update Status
-window.updateStatus = async function(type, rowIndex, newStatus) {
+window.updateStatus = async function(type, id, newStatus) {
   const endpointMap = {
     'reservations': '/api/reservations',
     'dinein': '/api/dinein-orders',
     'takeaway': '/api/takeaway-orders'
   };
   
-  const res = await fetchAPI(`${endpointMap[type]}/${rowIndex}`, {
+  const res = await fetchAPI(`${endpointMap[type]}/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status: newStatus })
@@ -299,8 +299,8 @@ function renderMenu(data, categoryFilter = 'all') {
       <td><strong>${row['Item Name']}</strong></td>
       <td>${row.Price}</td>
       <td class="action-cell">
-        <button class="btn btn-icon" onclick="openMenuModal(${row._rowIndex}, '${row.Category.replace(/'/g, "\\'")}', '${row['Item Name'].replace(/'/g, "\\'")}', '${row.Price}')" title="Edit">✏️</button>
-        <button class="btn btn-icon" style="color:#ff5c5c" onclick="deleteMenuItem(${row._rowIndex})" title="Delete">🗑️</button>
+        <button class="btn btn-icon" onclick="openMenuModal('${row.id}', '${row.Category.replace(/'/g, "\\'")}', '${row['Item Name'].replace(/'/g, "\\'")}', '${row.Price}')" title="Edit">✏️</button>
+        <button class="btn btn-icon" style="color:#ff5c5c" onclick="deleteMenuItem('${row.id}')" title="Delete">🗑️</button>
       </td>
     </tr>
   `).join('');
@@ -321,7 +321,7 @@ function setupModals() {
   addBtn.addEventListener('click', () => {
     document.getElementById('modal-title').textContent = 'Add Menu Item';
     form.reset();
-    document.getElementById('menu-rowIndex').value = '';
+    document.getElementById('menu-id').value = '';
     modal.classList.remove('hidden');
   });
 
@@ -331,7 +331,7 @@ function setupModals() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const rowIndex = document.getElementById('menu-rowIndex').value;
+    const id = document.getElementById('menu-id').value;
     const Category = document.getElementById('menu-category').value;
     const ItemName = document.getElementById('menu-name').value;
     const Price = document.getElementById('menu-price').value;
@@ -339,9 +339,9 @@ function setupModals() {
     const payload = { Category, ItemName, Price };
     let res;
 
-    if (rowIndex) {
+    if (id) {
       // Edit
-      res = await fetchAPI(`/api/menu/${rowIndex}`, {
+      res = await fetchAPI(`/api/menu/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -356,25 +356,25 @@ function setupModals() {
     }
 
     if (res && res.success) {
-      showToast(rowIndex ? 'Item updated' : 'Item added', 'success');
+      showToast(id ? 'Item updated' : 'Item added', 'success');
       closeModal();
       loadAllData(); // reload
     }
   });
 }
 
-window.openMenuModal = function(rowIndex, category, name, price) {
+window.openMenuModal = function(id, category, name, price) {
   document.getElementById('modal-title').textContent = 'Edit Menu Item';
-  document.getElementById('menu-rowIndex').value = rowIndex;
+  document.getElementById('menu-id').value = id;
   document.getElementById('menu-category').value = category;
   document.getElementById('menu-name').value = name;
   document.getElementById('menu-price').value = price;
   document.getElementById('menu-modal').classList.remove('hidden');
 };
 
-window.deleteMenuItem = async function(rowIndex) {
+window.deleteMenuItem = async function(id) {
   if (!confirm('Are you sure you want to delete this item?')) return;
-  const res = await fetchAPI(`/api/menu/${rowIndex}`, { method: 'DELETE' });
+  const res = await fetchAPI(`/api/menu/${id}`, { method: 'DELETE' });
   if (res && res.success) {
     showToast('Item deleted', 'success');
     loadAllData();

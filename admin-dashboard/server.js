@@ -1,124 +1,41 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { google } = require('googleapis');
 const path = require('path');
+const admin = require('firebase-admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Initialize Google Sheets API using Application Default Credentials
-async function getSheetsInstance() {
-  const auth = new google.auth.GoogleAuth({
-    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+// Initialize Firebase Admin SDK
+try {
+  admin.initializeApp({
+    credential: admin.credential.applicationDefault()
   });
-  const client = await auth.getClient();
-  return google.sheets({ version: 'v4', auth: client });
+  console.log('Firebase Admin initialized successfully');
+} catch (error) {
+  console.error('Failed to initialize Firebase Admin:', error.message);
+  console.error('Did you set GOOGLE_APPLICATION_CREDENTIALS in your .env file?');
 }
 
-// Helper: fetch data from a sheet
-async function getSheetData(range) {
+const db = admin.firestore();
+
+// Helper: fetch all documents from a collection
+async function getCollectionData(collectionName) {
   try {
-    const sheets = await getSheetsInstance();
-    const response = await sheets.spreadsheets.values.get({
-      spreadsheetId: SPREADSHEET_ID,
-      range,
-    });
-    return response.data.values || [];
+    const snapshot = await db.collection(collectionName).get();
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
   } catch (error) {
-    console.error(`Error fetching ${range}:`, error);
+    console.error(`Error fetching ${collectionName}:`, error);
     return [];
   }
-}
-
-// Helper: update a single cell
-async function updateSheetCell(range, value) {
-  try {
-    const sheets = await getSheetsInstance();
-    await sheets.spreadsheets.values.update({
-      spreadsheetId: SPREADSHEET_ID,
-      range,
-      valueInputOption: 'USER_ENTERED',
-      requestBody: {
-        values: [[value]],
-      },
-    });
-    return true;
-  } catch (error) {
-    console.error(`Error updating cell ${range}:`, error);
-    return false;
-  }
-}
-
-// Helper: append a row
-async function appendSheetRow(range, values) {
-  try {
-    const sheets = await getSheetsInstance();
-    await sheets.spreadsheets.values.append({
-      spreadsheetId: SPREADSHEET_ID,
-      range,
-      valueInputOption: 'USER_ENTERED',
-      requestBody: {
-        values: [values],
-      },
-    });
-    return true;
-  } catch (error) {
-    console.error(`Error appending row to ${range}:`, error);
-    return false;
-  }
-}
-
-// Helper: update a full row
-async function updateSheetRow(range, values) {
-  try {
-    const sheets = await getSheetsInstance();
-    await sheets.spreadsheets.values.update({
-      spreadsheetId: SPREADSHEET_ID,
-      range,
-      valueInputOption: 'USER_ENTERED',
-      requestBody: {
-        values: [values],
-      },
-    });
-    return true;
-  } catch (error) {
-    console.error(`Error updating row ${range}:`, error);
-    return false;
-  }
-}
-
-// Helper: clear a row
-async function clearSheetRow(range) {
-  try {
-    const sheets = await getSheetsInstance();
-    await sheets.spreadsheets.values.clear({
-      spreadsheetId: SPREADSHEET_ID,
-      range,
-    });
-    return true;
-  } catch (error) {
-    console.error(`Error clearing row ${range}:`, error);
-    return false;
-  }
-}
-
-// Map Array of Arrays to Array of Objects based on headers
-function mapRowsToObjects(rows) {
-  if (!rows || rows.length === 0) return [];
-  const headers = rows[0];
-  return rows.slice(1).map((row, index) => {
-    const obj = { _rowIndex: index + 2 }; // +2 because 1-based and 1 is header
-    headers.forEach((header, i) => {
-      obj[header] = row[i] || '';
-    });
-    return obj;
-  });
 }
 
 // --- API ENDPOINTS ---
@@ -126,13 +43,9 @@ function mapRowsToObjects(rows) {
 // GET /api/dashboard
 app.get('/api/dashboard', async (req, res) => {
   try {
-    const reservationsRaw = await getSheetData('Reservations!A:G');
-    const dineinRaw = await getSheetData('Dine-In Orders!A:G');
-    const takeawayRaw = await getSheetData('Takeaway Orders!A:G');
-
-    const reservations = mapRowsToObjects(reservationsRaw);
-    const dinein = mapRowsToObjects(dineinRaw);
-    const takeaway = mapRowsToObjects(takeawayRaw);
+    const reservations = await getCollectionData('reservations');
+    const dinein = await getCollectionData('dine_in_orders');
+    const takeaway = await getCollectionData('takeaway_orders');
 
     const todayStr = new Date().toISOString().split('T')[0];
     
@@ -158,90 +71,107 @@ app.get('/api/dashboard', async (req, res) => {
         totalTakeawayOrdersToday: takeawayToday,
       },
       recent: {
-        reservations: reservations.reverse().slice(0, 5),
-        dinein: dinein.reverse().slice(0, 5),
-        takeaway: takeaway.reverse().slice(0, 5),
+        reservations: reservations.sort((a, b) => b.Timestamp?.localeCompare(a.Timestamp)).slice(0, 5),
+        dinein: dinein.sort((a, b) => b.Timestamp?.localeCompare(a.Timestamp)).slice(0, 5),
+        takeaway: takeaway.sort((a, b) => b.Timestamp?.localeCompare(a.Timestamp)).slice(0, 5),
       }
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: 'Failed to fetch dashboard data' });
   }
 });
 
 // GET /api/reservations
 app.get('/api/reservations', async (req, res) => {
-  const data = await getSheetData('Reservations!A:G');
-  res.json(mapRowsToObjects(data));
+  const data = await getCollectionData('reservations');
+  res.json(data);
 });
 
-// PATCH /api/reservations/:rowIndex
-app.patch('/api/reservations/:rowIndex', async (req, res) => {
-  const { rowIndex } = req.params;
-  const { status } = req.body;
-  const success = await updateSheetCell(`Reservations!G${rowIndex}`, status);
-  if (success) res.json({ success: true, message: 'Status updated' });
-  else res.status(500).json({ success: false, error: 'Update failed' });
+// PATCH /api/reservations/:id
+app.patch('/api/reservations/:id', async (req, res) => {
+  try {
+    await db.collection('reservations').doc(req.params.id).update({ Status: req.body.status });
+    res.json({ success: true, message: 'Status updated' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Update failed' });
+  }
 });
 
 // GET /api/dinein-orders
 app.get('/api/dinein-orders', async (req, res) => {
-  const data = await getSheetData('Dine-In Orders!A:G');
-  res.json(mapRowsToObjects(data));
+  const data = await getCollectionData('dine_in_orders');
+  res.json(data);
 });
 
-// PATCH /api/dinein-orders/:rowIndex
-app.patch('/api/dinein-orders/:rowIndex', async (req, res) => {
-  const { rowIndex } = req.params;
-  const { status } = req.body;
-  const success = await updateSheetCell(`Dine-In Orders!G${rowIndex}`, status);
-  if (success) res.json({ success: true, message: 'Status updated' });
-  else res.status(500).json({ success: false, error: 'Update failed' });
+// PATCH /api/dinein-orders/:id
+app.patch('/api/dinein-orders/:id', async (req, res) => {
+  try {
+    await db.collection('dine_in_orders').doc(req.params.id).update({ Status: req.body.status });
+    res.json({ success: true, message: 'Status updated' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Update failed' });
+  }
 });
 
 // GET /api/takeaway-orders
 app.get('/api/takeaway-orders', async (req, res) => {
-  const data = await getSheetData('Takeaway Orders!A:G');
-  res.json(mapRowsToObjects(data));
+  const data = await getCollectionData('takeaway_orders');
+  res.json(data);
 });
 
-// PATCH /api/takeaway-orders/:rowIndex
-app.patch('/api/takeaway-orders/:rowIndex', async (req, res) => {
-  const { rowIndex } = req.params;
-  const { status } = req.body;
-  const success = await updateSheetCell(`Takeaway Orders!G${rowIndex}`, status);
-  if (success) res.json({ success: true, message: 'Status updated' });
-  else res.status(500).json({ success: false, error: 'Update failed' });
+// PATCH /api/takeaway-orders/:id
+app.patch('/api/takeaway-orders/:id', async (req, res) => {
+  try {
+    await db.collection('takeaway_orders').doc(req.params.id).update({ Status: req.body.status });
+    res.json({ success: true, message: 'Status updated' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Update failed' });
+  }
 });
 
 // GET /api/menu
 app.get('/api/menu', async (req, res) => {
-  const data = await getSheetData('Menu!A:C');
-  res.json(mapRowsToObjects(data));
+  const data = await getCollectionData('menu_items');
+  res.json(data);
 });
 
 // POST /api/menu
 app.post('/api/menu', async (req, res) => {
-  const { Category, ItemName, Price } = req.body;
-  const success = await appendSheetRow('Menu!A:C', [Category, ItemName, Price]);
-  if (success) res.json({ success: true, message: 'Menu item added' });
-  else res.status(500).json({ success: false, error: 'Add failed' });
+  try {
+    await db.collection('menu_items').add({
+      Category: req.body.Category,
+      ItemName: req.body.ItemName,
+      Price: req.body.Price
+    });
+    res.json({ success: true, message: 'Menu item added' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Add failed' });
+  }
 });
 
-// PUT /api/menu/:rowIndex
-app.put('/api/menu/:rowIndex', async (req, res) => {
-  const { rowIndex } = req.params;
-  const { Category, ItemName, Price } = req.body;
-  const success = await updateSheetRow(`Menu!A${rowIndex}:C${rowIndex}`, [Category, ItemName, Price]);
-  if (success) res.json({ success: true, message: 'Menu item updated' });
-  else res.status(500).json({ success: false, error: 'Update failed' });
+// PUT /api/menu/:id
+app.put('/api/menu/:id', async (req, res) => {
+  try {
+    await db.collection('menu_items').doc(req.params.id).update({
+      Category: req.body.Category,
+      ItemName: req.body.ItemName,
+      Price: req.body.Price
+    });
+    res.json({ success: true, message: 'Menu item updated' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Update failed' });
+  }
 });
 
-// DELETE /api/menu/:rowIndex
-app.delete('/api/menu/:rowIndex', async (req, res) => {
-  const { rowIndex } = req.params;
-  const success = await clearSheetRow(`Menu!A${rowIndex}:C${rowIndex}`);
-  if (success) res.json({ success: true, message: 'Menu item deleted' });
-  else res.status(500).json({ success: false, error: 'Delete failed' });
+// DELETE /api/menu/:id
+app.delete('/api/menu/:id', async (req, res) => {
+  try {
+    await db.collection('menu_items').doc(req.params.id).delete();
+    res.json({ success: true, message: 'Menu item deleted' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Delete failed' });
+  }
 });
 
 app.listen(PORT, () => {

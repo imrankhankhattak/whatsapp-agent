@@ -1,42 +1,28 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { google } = require('googleapis');
+const admin = require('firebase-admin');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 
 app.use(cors());
 app.use(express.json());
 
-// Initialize Google Sheets API using Application Default Credentials
-async function getSheetsInstance() {
-  const auth = new google.auth.GoogleAuth({
-    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+// Initialize Firebase Admin SDK
+// This relies on the GOOGLE_APPLICATION_CREDENTIALS environment variable
+// pointing to the Firebase service account JSON key file.
+try {
+  admin.initializeApp({
+    credential: admin.credential.applicationDefault()
   });
-  const client = await auth.getClient();
-  return google.sheets({ version: 'v4', auth: client });
+  console.log('Firebase Admin initialized successfully');
+} catch (error) {
+  console.error('Failed to initialize Firebase Admin:', error.message);
+  console.error('Did you set GOOGLE_APPLICATION_CREDENTIALS in your .env file?');
 }
 
-// Helper: append a row to a sheet
-async function appendSheetRow(range, values) {
-  try {
-    const sheets = await getSheetsInstance();
-    await sheets.spreadsheets.values.append({
-      spreadsheetId: SPREADSHEET_ID,
-      range,
-      valueInputOption: 'USER_ENTERED',
-      requestBody: {
-        values: [values],
-      },
-    });
-    return true;
-  } catch (error) {
-    console.error(`Error appending row to ${range}:`, error);
-    return false;
-  }
-}
+const db = admin.firestore();
 
 // --- WEBHOOK ENDPOINTS ---
 
@@ -46,13 +32,21 @@ app.post('/webhook/reservation', async (req, res) => {
   const { customer_name, phone_number, party_size, reservation_date, reservation_time } = req.body;
   
   const timestamp = new Date().toISOString();
-  const values = [timestamp, customer_name, phone_number, party_size, reservation_date, reservation_time, "Pending"];
   
-  const success = await appendSheetRow('Reservations!A:G', values);
-  if (success) {
+  try {
+    await db.collection('reservations').add({
+      Timestamp: timestamp,
+      Name: customer_name || '',
+      Phone: phone_number || '',
+      PartySize: party_size || '',
+      Date: reservation_date || '',
+      Time: reservation_time || '',
+      Status: 'Pending'
+    });
     res.status(200).json({ success: true });
-  } else {
-    res.status(500).json({ success: false, error: 'Failed to save to Google Sheets' });
+  } catch (error) {
+    console.error('Error saving reservation to Firestore:', error);
+    res.status(500).json({ success: false, error: 'Failed to save to Firestore' });
   }
 });
 
@@ -62,13 +56,21 @@ app.post('/webhook/dinein', async (req, res) => {
   const { customer_name, phone_number, party_size, order_items, special_instructions } = req.body;
   
   const timestamp = new Date().toISOString();
-  const values = [timestamp, customer_name, phone_number, party_size, order_items, special_instructions || '', "Pending"];
   
-  const success = await appendSheetRow('Dine-In Orders!A:G', values);
-  if (success) {
+  try {
+    await db.collection('dine_in_orders').add({
+      Timestamp: timestamp,
+      Name: customer_name || '',
+      Phone: phone_number || '',
+      PartySize: party_size || '',
+      OrderItems: order_items || '',
+      SpecialInstructions: special_instructions || '',
+      Status: 'Pending'
+    });
     res.status(200).json({ success: true });
-  } else {
-    res.status(500).json({ success: false, error: 'Failed to save to Google Sheets' });
+  } catch (error) {
+    console.error('Error saving dine-in order to Firestore:', error);
+    res.status(500).json({ success: false, error: 'Failed to save to Firestore' });
   }
 });
 
@@ -78,13 +80,21 @@ app.post('/webhook/takeaway', async (req, res) => {
   const { customer_name, phone_number, order_items, pickup_time, special_instructions } = req.body;
   
   const timestamp = new Date().toISOString();
-  const values = [timestamp, customer_name, phone_number, order_items, pickup_time, special_instructions || '', "Pending"];
   
-  const success = await appendSheetRow('Takeaway Orders!A:G', values);
-  if (success) {
+  try {
+    await db.collection('takeaway_orders').add({
+      Timestamp: timestamp,
+      Name: customer_name || '',
+      Phone: phone_number || '',
+      OrderItems: order_items || '',
+      PickupTime: pickup_time || '',
+      SpecialInstructions: special_instructions || '',
+      Status: 'Pending'
+    });
     res.status(200).json({ success: true });
-  } else {
-    res.status(500).json({ success: false, error: 'Failed to save to Google Sheets' });
+  } catch (error) {
+    console.error('Error saving takeaway order to Firestore:', error);
+    res.status(500).json({ success: false, error: 'Failed to save to Firestore' });
   }
 });
 

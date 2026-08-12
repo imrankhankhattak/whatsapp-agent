@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "whatsapp-agent-505310",
+  "private_key_id": "3be190154f7b54ec6441bb9d1cde7af637535179",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDVxscrY+ECbzcf\n5/sYllCV8kGEX6AlI+1I4q7Jk16NAivvyBXN86DNwGFm+q9oQdLrhJOvqJry+WYN\nTx0/zJItU8T6p9iZNRaentQi5qYJGQm5ZyLehinhovLfx4Ggar2S2FZTX1s39MGa\nCAOo4Jx19iFMMxA8qNC2HTv9GVxa/g+Tl6UpSoreng3/IgF5zBQBrTnMwyjXuOoq\nGnt2vuJnSYMi9wCi2Fobvv4JZYKywzPmDuwS7vwwu1uc9wIbT3WbXUce98WVsxua\ntWw7/D/IojQ1JVUA7YBfRK+1X6ekiHRxLNiXghiNA3SvlIxfy85n0fHaCr17fQzM\nYHZfY4MTAgMBAAECggEAIB4Os1FSBLxycuaL84GLLD6qzY6pBUYfXWQX2tdmDQJc\nA9jdlG/QuMjOpBrv+oEVMBGJjLUPSTI4vQbQqqf7TY24hOjDDSA250WOh+B7kSyu\nqNO6yeWB6lFByGbKw1qguQIBVOJOgUV88Wgt1elKUxtTnQVOSwbD4Jswyub3WKts\n1pC2Nnc2rlUtK3YxQKffkMUsSrjahfVmN7oBwOLdluAwqtGpWuQXTdR+m3M/FgU2\nAeLxYz3bFxCC/BbSdKGSodwpngDWdNpdAdTMdYKurG0w5aBY5DXiNRlw8rRC+IqO\n+BaE1kebjsmkYHYAHU1P4jAD6LbW5m+2oalauivuqQKBgQD3vB3A/w78gJ/upsEd\njd0WQVwhobTf2uRtY11FyW4rKKZq4qvgqv6ap1k1ZZs3YqhOAAYhbbV+wQVeAPOd\nmfkJowAW8eOAapnvRNdmT+aUrv9dP+BliiYEYjvn7uY8O2FzVIXdq7v5bkomuQs/\n5UHhrlXvkxV/9gjI/SDeBbh9OQKBgQDc6KBLbqYtnIWfBwhR+G13dSqVH1bK6hGY\ngrwURjALC4JyQipi6q285DLHHJBZFgE30DIW+OChfMXy837C4uW7JoYMN9lCjgLf\niP4al8I9BI27d8Yq802iH0SfVTi+k6ci4LN0E9C3aKvVEJmjRHGDu3wVmij6LtG+\n+YMAv4TOqwKBgEmh0Rom9TZZqK+PQsDdBIRz4sVgQdlzPwfAS93NNACB8Yy9WKbL\nTCd9bAdx7sN0gF/GpAvVhudoyYaaM855EEsr9n/bX2owxRYX2Qng38D7jo0RykmD\n2S7eX73dBPOMFrfnvG4ZeCJ4BHQj9dME+iLw5Tvy9KX247+RdO5otuAJAoGBAJgl\nO6lYRumpILp7bHaQREx/DNnx4KQWfBHvELxh7trcjXZGLc081nX/MR3DhYNlzWb0\nZFtAA+4U8ny2yXpOLW0tRiuKF39oMYBlaKVGGkhOJ5OTFZAlTDW5lVirqE5RgU5b\nNh1fPGPlmls/eKFjFU9mRDrYlxpgPqNqU5ijT0PLAoGBANs3AHvHHwDhIc3WoAlE\nE8NlZ5q+adwFncrGtJICTDehqw4HN48be5yNm+UMAuAVA3j/XsD/M03BmQIVwH0I\n7A40EJBCDC0uDUrxlGmxbJO/IauazMsr05LxjvT3yoLnxZdo4Ns7zxC6eabxXxjo\nqYDqz8chcNgMG+X56U0e/NSY\n-----END PRIVATE KEY-----\n",
+  "client_email": "restaurant-agent-sa@whatsapp-agent-505310.iam.gserviceaccount.com",
+  "client_id": "117165202593963901504",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/restaurant-agent-sa%40whatsapp-agent-505310.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

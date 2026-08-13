@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Restaurant</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="Talk to our Restaurant Agent to make a reservation, place an order, or ask a question.">
+</head>
+<body>
+
+    <!-- Dynamic Background -->
+    <div class="background-blob shape-1"></div>
+    <div class="background-blob shape-2"></div>
+    <div class="background-blob shape-3"></div>
+
+    <main class="container">
+        
+        <header class="header">
+            <h1 class="glow-text">Welcome to Your Restaurant</h1>
+            <p>Our Restaurant Agent is ready to assist you. Make a reservation, order takeaway, or ask about our menu instantly.</p>
+        </header>
+
+        <section class="glass-card widget-container">
+            <!-- Dograh Agent Widget Container -->
+            <!-- Paste your Dograh inline widget code below this line -->
+            <div id="dograh-inline-widget-wrapper" class="widget-wrapper">
+                <div class="placeholder-content">
+                    <div class="pulsing-mic">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" x2="12" y1="19" y2="22"></line>
+                        </svg>
+                    </div>
+                    <h3>Loading Restaurant Agent...</h3>
+                    <p>If the agent does not load, please check your snippet is pasted inside the `index.html` file.</p>
+                </div>
+                <!-- This tag tells Dograh to mount inline instead of floating in the corner -->
+                <dograh-widget></dograh-widget>
+            </div>
+            <!-- End of Dograh Agent Widget Container -->
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+    
+    <!-- IMPORTANT: Paste the Dograh <script> tag here -->
+    <!-- Dograh Widget -->
+    <script>
+      (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s); js.id = id;
+        js.src = 'https://app.dograh.com/embed/dograh-widget.js?token=emb_zfKGwf6QEYqcNACEDpPInm-onmJCurjqzglzdGGiv1w&environment=production&apiEndpoint=https://api.dograh.com';
+        // Details about this visitor, available in your prompts as
+        // {{initial_context.page_url}}. Edit these or add your own.
+        js.setAttribute('data-dograh-context', JSON.stringify({
+          page_url: window.location.href,
+          today: new Date().toISOString().slice(0, 10)
+        }));
+        js.async = true;
+        fjs.parentNode.insertBefore(js, fjs);
+      }(document, 'script', 'dograh-widget'));
+    </script>
+</body>
+</html>

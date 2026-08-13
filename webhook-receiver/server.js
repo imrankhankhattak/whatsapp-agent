@@ -1,7 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const admin = require('firebase-admin');
+const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -13,8 +14,8 @@ app.use(express.json());
 // This relies on the GOOGLE_APPLICATION_CREDENTIALS environment variable
 // pointing to the Firebase service account JSON key file.
 try {
-  admin.initializeApp({
-    credential: admin.credential.applicationDefault()
+  initializeApp({
+    credential: applicationDefault()
   });
   console.log('Firebase Admin initialized successfully');
 } catch (error) {
@@ -22,7 +23,7 @@ try {
   console.error('Did you set GOOGLE_APPLICATION_CREDENTIALS in your .env file?');
 }
 
-const db = admin.firestore();
+const db = getFirestore();
 
 // --- WEBHOOK ENDPOINTS ---
 

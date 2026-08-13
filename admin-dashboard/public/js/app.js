@@ -150,8 +150,8 @@ function renderDashboard(data) {
     resContainer.innerHTML = data.recent.reservations.map(r => `
       <div class="mini-row">
         <div class="mini-left">
-          <span class="mini-name">${r.Name} (${r['Party Size']} pax)</span>
-          <span class="mini-meta">${r.Date} ${r.Time}</span>
+          <span class="mini-name">${r.Name || ''} (${r.PartySize || ''} pax)</span>
+          <span class="mini-meta">${r.Date || ''} ${r.Time || ''}</span>
         </div>
         <div class="mini-right">${getStatusBadge(r.Status)}</div>
       </div>
@@ -166,8 +166,8 @@ function renderDashboard(data) {
     takeContainer.innerHTML = data.recent.takeaway.map(t => `
       <div class="mini-row">
         <div class="mini-left">
-          <span class="mini-name">${t.Name}</span>
-          <span class="mini-meta">Pickup: ${t['Pickup Time']}</span>
+          <span class="mini-name">${t.Name || ''}</span>
+          <span class="mini-meta">Pickup: ${t.PickupTime || ''}</span>
         </div>
         <div class="mini-right">${getStatusBadge(t.Status || 'Pending')}</div>
       </div>
@@ -200,12 +200,12 @@ function renderReservations(data) {
   }
   tbody.innerHTML = data.map(row => `
     <tr>
-      <td>${row.Timestamp}</td>
-      <td>${row.Name}</td>
-      <td>${row.Phone}</td>
-      <td>${row['Party Size']}</td>
-      <td>${row.Date}</td>
-      <td>${row.Time}</td>
+      <td>${row.Timestamp || ''}</td>
+      <td>${row.Name || ''}</td>
+      <td>${row.Phone || ''}</td>
+      <td>${row.PartySize || ''}</td>
+      <td>${row.Date || ''}</td>
+      <td>${row.Time || ''}</td>
       <td>${getStatusDropdown(row.Status, 'reservations', row.id)}</td>
     </tr>
   `).join('');
@@ -220,12 +220,12 @@ function renderDineIn(data) {
   }
   tbody.innerHTML = data.map(row => `
     <tr>
-      <td>${row.Timestamp}</td>
-      <td>${row.Name}</td>
-      <td>${row.Phone}</td>
-      <td>${row['Party Size']}</td>
-      <td>${row['Order Items']}</td>
-      <td>${row['Special Instructions']}</td>
+      <td>${row.Timestamp || ''}</td>
+      <td>${row.Name || ''}</td>
+      <td>${row.Phone || ''}</td>
+      <td>${row.PartySize || ''}</td>
+      <td>${row.OrderItems || ''}</td>
+      <td>${row.SpecialInstructions || ''}</td>
       <td>${getStatusDropdown(row.Status, 'dinein', row.id)}</td>
     </tr>
   `).join('');
@@ -240,12 +240,12 @@ function renderTakeaway(data) {
   }
   tbody.innerHTML = data.map(row => `
     <tr>
-      <td>${row.Timestamp}</td>
-      <td>${row.Name}</td>
-      <td>${row.Phone}</td>
-      <td>${row['Order Items']}</td>
-      <td>${row['Pickup Time']}</td>
-      <td>${row['Special Instructions']}</td>
+      <td>${row.Timestamp || ''}</td>
+      <td>${row.Name || ''}</td>
+      <td>${row.Phone || ''}</td>
+      <td>${row.OrderItems || ''}</td>
+      <td>${row.PickupTime || ''}</td>
+      <td>${row.SpecialInstructions || ''}</td>
       <td>${getStatusDropdown(row.Status, 'takeaway', row.id)}</td>
     </tr>
   `).join('');
@@ -295,11 +295,11 @@ function renderMenu(data, categoryFilter = 'all') {
   
   tbody.innerHTML = filteredData.map(row => `
     <tr>
-      <td><span class="badge" style="background:rgba(255,255,255,0.1)">${row.Category}</span></td>
-      <td><strong>${row['Item Name']}</strong></td>
-      <td>${row.Price}</td>
+      <td><span class="badge" style="background:rgba(255,255,255,0.1)">${row.Category || ''}</span></td>
+      <td><strong>${row.ItemName || ''}</strong></td>
+      <td>${row.Price || ''}</td>
       <td class="action-cell">
-        <button class="btn btn-icon" onclick="openMenuModal('${row.id}', '${row.Category.replace(/'/g, "\\'")}', '${row['Item Name'].replace(/'/g, "\\'")}', '${row.Price}')" title="Edit">✏️</button>
+        <button class="btn btn-icon" onclick="openMenuModal('${row.id}', '${(row.Category || '').replace(/'/g, "\\'")}', '${(row.ItemName || '').replace(/'/g, "\\'")}', '${row.Price || ''}')" title="Edit">✏️</button>
         <button class="btn btn-icon" style="color:#ff5c5c" onclick="deleteMenuItem('${row.id}')" title="Delete">🗑️</button>
       </td>
     </tr>

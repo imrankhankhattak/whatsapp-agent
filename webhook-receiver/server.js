@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { initializeApp, applicationDefault, cert } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 
 const app = express();
@@ -11,16 +11,21 @@ app.use(cors());
 app.use(express.json());
 
 // Initialize Firebase Admin SDK
-// This relies on the GOOGLE_APPLICATION_CREDENTIALS environment variable
-// pointing to the Firebase service account JSON key file.
 try {
-  initializeApp({
-    credential: applicationDefault()
-  });
-  console.log('Firebase Admin initialized successfully');
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    initializeApp({
+      credential: cert(serviceAccount)
+    });
+    console.log('Firebase Admin initialized with Vercel environment variable');
+  } else {
+    initializeApp({
+      credential: applicationDefault()
+    });
+    console.log('Firebase Admin initialized with Application Default Credentials');
+  }
 } catch (error) {
   console.error('Failed to initialize Firebase Admin:', error.message);
-  console.error('Did you set GOOGLE_APPLICATION_CREDENTIALS in your .env file?');
 }
 
 const db = getFirestore();
@@ -102,3 +107,5 @@ app.post('/webhook/takeaway', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Webhook Receiver Server is running on port ${PORT}`);
 });
+
+module.exports = app;

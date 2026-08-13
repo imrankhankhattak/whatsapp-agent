@@ -19,31 +19,31 @@ document.addEventListener('DOMContentLoaded', () => {
         card.style.transition = 'none';
     });
 
-    // If Dograh injects an iframe or loads its script, we hide the placeholder
-    // We use a robust polling mechanism to check if it has loaded
-    const checkWidget = setInterval(() => {
-        const dograhWidget = document.querySelector('dograh-widget');
-        const hasWidgetLoaded = 
-            document.querySelector('iframe') || 
-            window.DograhWidget || 
-            (dograhWidget && dograhWidget.shadowRoot) ||
-            (dograhWidget && dograhWidget.children.length > 0);
+    // Wait for the Dograh script to load and expose window.DograhWidget
+    const initWidget = setInterval(() => {
+        if (window.DograhWidget) {
+            clearInterval(initWidget);
+            
+            // Explicitly force Dograh to render inline inside our container
+            const container = document.getElementById('dograh-inline-widget-wrapper');
+            if (window.DograhWidget.initInline && container) {
+                window.DograhWidget.initInline({ container: container });
+            }
 
-        if (hasWidgetLoaded) {
+            // Hide the placeholder now that we've initialized it
             const placeholder = document.querySelector('.placeholder-content');
             if (placeholder) {
                 placeholder.style.display = 'none';
             }
-            clearInterval(checkWidget);
         }
-    }, 500);
-    
+    }, 200);
+
     // Fallback: hide the placeholder after 5 seconds anyway so it doesn't block UI
     setTimeout(() => {
         const placeholder = document.querySelector('.placeholder-content');
         if (placeholder) {
             placeholder.style.display = 'none';
         }
-        clearInterval(checkWidget);
+        clearInterval(initWidget);
     }, 5000);
 });

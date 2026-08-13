@@ -19,25 +19,31 @@ document.addEventListener('DOMContentLoaded', () => {
         card.style.transition = 'none';
     });
 
-    // If Dograh injects an iframe, we hide the placeholder
-    // This watches for the widget injection (if it's added dynamically)
-    const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-            if (mutation.addedNodes.length) {
-                mutation.addedNodes.forEach(node => {
-                    if (node.tagName === 'IFRAME' || node.tagName === 'DOGRAH-WIDGET') {
-                        const placeholder = document.querySelector('.placeholder-content');
-                        if (placeholder) {
-                            placeholder.style.display = 'none';
-                        }
-                    }
-                });
-            }
-        });
-    });
+    // If Dograh injects an iframe or loads its script, we hide the placeholder
+    // We use a robust polling mechanism to check if it has loaded
+    const checkWidget = setInterval(() => {
+        const dograhWidget = document.querySelector('dograh-widget');
+        const hasWidgetLoaded = 
+            document.querySelector('iframe') || 
+            window.DograhWidget || 
+            (dograhWidget && dograhWidget.shadowRoot) ||
+            (dograhWidget && dograhWidget.children.length > 0);
 
-    const widgetWrapper = document.getElementById('dograh-inline-widget-wrapper');
-    if (widgetWrapper) {
-        observer.observe(widgetWrapper, { childList: true });
-    }
+        if (hasWidgetLoaded) {
+            const placeholder = document.querySelector('.placeholder-content');
+            if (placeholder) {
+                placeholder.style.display = 'none';
+            }
+            clearInterval(checkWidget);
+        }
+    }, 500);
+    
+    // Fallback: hide the placeholder after 5 seconds anyway so it doesn't block UI
+    setTimeout(() => {
+        const placeholder = document.querySelector('.placeholder-content');
+        if (placeholder) {
+            placeholder.style.display = 'none';
+        }
+        clearInterval(checkWidget);
+    }, 5000);
 });
